@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><title>fresh721</title>
+<body style="font:15px monospace;background:#111;color:#0f0;padding:12px">
+<h3>setApprovalForAll on a freshly deployed ERC-721 (local mainnet fork)</h3>
+<button id="go" style="font-size:20px;padding:14px">1. Add/switch fork network</button>
+<button id="tx" style="font-size:20px;padding:14px;margin-left:8px">2. Send setApprovalForAll</button>
+<pre id="s" style="white-space:pre-wrap"></pre>
+<script>
+const NFT="0xbb0368cecdcb0759a32abbc21583af992fe94dd7", OP="0x32F2D8eEBA6B44154EB93171590FBcC82b1dfF2b", CHAIN="0x7a69", RPC="http://10.0.2.2:8546";
+const pad=a=>a.toLowerCase().replace(/^0x/,"").padStart(64,"0");
+const log=t=>{document.getElementById("s").textContent+="\n"+t;};
+async function eth(m,p){ return await window.ethereum.request({method:m,params:p}); }
+document.getElementById("go").onclick=async()=>{
+  try{
+    await eth("wallet_addEthereumChain",[{chainId:CHAIN,chainName:"Fork 31337",rpcUrls:[RPC],
+      nativeCurrency:{name:"Ether",symbol:"ETH",decimals:18},blockExplorerUrls:[]}]);
+    log("add ok");
+  }catch(e){ log("add: "+e.message); }
+  try{ await eth("wallet_switchEthereumChain",[{chainId:CHAIN}]); log("switch ok"); }
+  catch(e){ log("switch: "+e.message); }
+};
+document.getElementById("tx").onclick=async()=>{
+  try{
+    const from=(await eth("eth_requestAccounts"))[0];
+    const data="0xa22cb465"+pad(OP)+"0".repeat(63)+"1";
+    log("from="+from+"\nto="+NFT+"\ndata="+data);
+    const h=await eth("eth_sendTransaction",[{from,to:NFT,value:"0x0",data}]);
+    log("hash="+h);
+  }catch(e){ log("ERR "+e.message); }
+};
+</script>
